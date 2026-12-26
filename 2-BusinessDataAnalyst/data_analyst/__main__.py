@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analyst, benchmark, learning
+from . import analyst, benchmark, forecast, health_check, learning
 from .dataset import load_csv
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample_sales.csv"
@@ -32,6 +32,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--csv", default=str(SAMPLE), help="sales CSV to analyse (default: bundled sample)")
     parser.add_argument("--question", help="ask one question about the CSV")
     parser.add_argument("--benchmark", action="store_true", help="run Benchmark v1")
+    parser.add_argument("--health-check", action="store_true", help="Business Health Check: scan for money leaks")
+    parser.add_argument("--forecast", action="store_true", help="backtested next-month forecast")
     parser.add_argument("--learn", action="store_true", help="run the learning loop and show the score journey")
     parser.add_argument("--json", action="store_true", help="JSON output")
     args = parser.parse_args(argv)
@@ -45,6 +47,36 @@ def main(argv: list[str] | None = None) -> int:
         answer = analyst.answer_question(ds, args.question)
         print(json.dumps({"question": args.question, "answer": answer.text}, indent=2) if args.json else answer.text)
         return 0
+
+    if args.health_check:
+        rep = health_check.run_health_check(ds)
+        if args.json:
+            print(json.dumps(rep.to_dict(), indent=2))
+        else:
+            print(f"Business Health Check - {len(rep.findings)} finding(s), money at stake {rep.total_money_at_stake:,.2f}")
+            for f in rep.findings:
+                print(f"  [{f.severity.upper()}] {f.title} - impact {f.money_impact:,.2f}")
+                print(f"      evidence: {f.evidence}")
+                print(f"      fix: {f.recommendation}")
+            for skipped in rep.skipped:
+                print(f"  [SKIPPED] {skipped}")
+        return 0
+
+    if args.forecast:
+        try:
+            rep = forecast.run_forecast(ds)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr); return 2
+        if args.json:
+            print(json.dumps(rep.to_dict(), indent=2))
+        else:
+            print(f"Forecast {rep.next_month}: {rep.prediction:,.2f} via {rep.method}")
+            print(f"Backtest score {rep.backtest_score:.3f} (standard {forecast.FORECAST_PASS_STANDARD:.2f}) - {'passed' if rep.passed else 'below standard, trust with care'}")
+            for r in rep.journey:
+                print(f"  tried {r.method}: score {r.score:.3f} (MAPE {r.mape * 100:.1f}%)")
+            for lesson in rep.lessons:
+                print(f"  lesson: {lesson}")
+        return 0 if rep.passed else 1
 
     report = benchmark.run_benchmark(ds, "analyst-agent", lambda q: analyst.answer_question(ds, q))
     journey = learning.run_learning_loop(ds) if (args.learn or not args.benchmark) else []

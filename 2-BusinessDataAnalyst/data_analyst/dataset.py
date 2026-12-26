@@ -20,11 +20,12 @@ ALIASES = {
     "product": ("product", "item", "product_name", "sku", "description"),
     "customer": ("customer", "client", "customer_name", "buyer", "account"),
     "quantity": ("quantity", "qty", "units", "units_sold", "count"),
-    "unit_price": ("unit_price", "price", "unit_cost", "rate"),
+    "unit_price": ("unit_price", "price", "list_price", "rate"),
     "revenue": ("revenue", "sales", "amount", "total", "sales_amount", "value"),
     "returns": ("returns", "returned", "returns_qty", "refunds"),
     "region": ("region", "territory", "area", "location"),
     "category": ("category", "segment", "department", "type"),
+    "cost": ("cost", "unit_cost_price", "cost_price", "cogs"),
 }
 
 _DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%Y/%m/%d", "%d-%m-%Y", "%Y-%m-%d %H:%M:%S")
@@ -66,6 +67,8 @@ class Record:
     returns: float = 0.0
     region: str = ""
     category: str = ""
+    unit_price: float = 0.0
+    cost: float = 0.0
 
 
 @dataclass
@@ -129,6 +132,8 @@ def load_csv(path: str | Path) -> Dataset:
                     returns=parse_number(get("returns")),
                     region=get("region"),
                     category=get("category"),
+                    unit_price=parse_number(get("unit_price")),
+                    cost=parse_number(get("cost")),
                 )
             )
     return Dataset(records=records, columns=schema, source=str(path), warnings=warnings)

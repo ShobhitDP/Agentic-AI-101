@@ -3,6 +3,8 @@
 from .analyst import answer_question
 from .benchmark import BENCHMARK_VERSION, PASS_STANDARD, run_benchmark
 from .dataset import load_csv
+from .health_check import run_health_check
+from .forecast import run_forecast
 from .learning import run_learning_loop
 
 __all__ = [
@@ -10,6 +12,8 @@ __all__ = [
     "load_csv",
     "run_benchmark",
     "run_learning_loop",
+    "run_health_check",
+    "run_forecast",
     "BENCHMARK_VERSION",
     "PASS_STANDARD",
 ]

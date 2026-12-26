@@ -31,7 +31,7 @@ No API key, standard library only:
 cd 2-BusinessDataAnalyst
 python -m data_analyst                 # demo: answers + benchmark + learning journey
 python -m data_analyst --json          # machine-readable, CI-friendly exit code
-python -m unittest discover -s tests   # 18 tests
+python -m unittest discover -s tests   # 28 tests
 ```
 
 Sample output: [`examples/sample_run.md`](examples/sample_run.md) —
@@ -106,6 +106,37 @@ lessons += [m for r in report.results for m in r.mistakes]
 
 Same benchmark, same standard — now you can prove the LLM version is
 actually getting better, round over round, instead of hoping.
+
+## Chapter 3: Business Health Check
+
+The analyst answers questions. The health check scans unprompted and
+diagnoses money leaks the owner did not know to ask about — discount
+leakage vs list price, customer concentration, dead products, margin
+erosion, seasonal dips. Every finding carries computed evidence and a
+money impact from the data; a check that cannot run (no price column,
+no dates) is reported as skipped, never guessed.
+
+```bash
+python -m data_analyst --health-check
+python -m data_analyst --csv data/sample_leaky_business.csv --health-check
+```
+
+## Chapter 4: Forecasting that proves itself
+
+A forecast you cannot check is a guess. This backtests first — hide
+the last months, predict them from earlier data only (rolling origin),
+score = 1 - MAPE against the same chosen standard, **0.80**. The
+learning loop tries methods (naive, moving average, linear trend,
+growth trend, seasonal naive), reads its specific mistakes
+("undershot 2025-10 by 50%"), switches method, and stops at the
+standard. Only then does it forecast next month, with the backtest
+score attached so you know how much to trust it.
+
+```bash
+python -m data_analyst --forecast
+```
+
+Sample output: [`examples/health_check_forecast_run.md`](examples/health_check_forecast_run.md).
 
 ## Roadmap ideas
 
