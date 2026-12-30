@@ -31,7 +31,7 @@ No API key, standard library only:
 cd 2-BusinessDataAnalyst
 python -m data_analyst                 # demo: answers + benchmark + learning journey
 python -m data_analyst --json          # machine-readable, CI-friendly exit code
-python -m unittest discover -s tests   # 28 tests
+python -m unittest discover -s tests   # 36 tests
 ```
 
 Sample output: [`examples/sample_run.md`](examples/sample_run.md) —
@@ -138,9 +138,31 @@ python -m data_analyst --forecast
 
 Sample output: [`examples/health_check_forecast_run.md`](examples/health_check_forecast_run.md).
 
+## Chapter 5: What-if simulator + churn warning
+
+Chapter 4 forecasts if nothing changes. This chapter answers the
+owner's real questions. **Churn warning:** every repeat customer has
+a normal buying rhythm (median gap between orders); silent much
+longer than their own rhythm means at risk, with monthly revenue at
+risk and evidence. Personal rhythm beats a fixed "inactive 30 days"
+rule — a weekly buyer gone a month is a warning, a twice-a-year
+buyer is not. **What-if:** raise prices, discount, lose the biggest
+customer, win back the at-risk ones. Volume response uses a stated
+elasticity assumption (default -0.5) printed on every result,
+because a CSV cannot prove how customers will react — change it and
+re-run. Honest ranges, not false precision. No dates or one order
+means skipped, never guessed.
+
+```bash
+python -m data_analyst --churn
+python -m data_analyst --what-if --price-change 10 --elasticity -0.8
+```
+
+Sample output: [`examples/simulator_run.md`](examples/simulator_run.md).
+
 ## Roadmap ideas
 
-- More question types: churn/inactive customers, seasonality, anomalies
+- More question types: seasonality, anomalies
 - Benchmark packs per industry (retail, hospitality, wholesale)
 - Persist lessons between runs so the agent starts smarter next time
 - Cost/latency budgets in the benchmark (a correct answer that takes
